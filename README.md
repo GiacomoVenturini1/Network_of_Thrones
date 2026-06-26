@@ -53,8 +53,8 @@ network-of-thrones/
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/<your-username>/network-of-thrones.git
-cd network-of-thrones
+git clone https://github.com/GiacomoVenturini1/Network_of_Thrones.git
+cd Network_of_Thrones
 
 # 2. Create virtual environment
 python -m venv .venv
