@@ -74,7 +74,7 @@ pip install -r requirements.txt
 python network_of_thrones.py
 ```
 
-Output plots are saved in the working directory (or `output/` if you create it).
+Output plots are saved in the `images/` directory.
 
 ## Original R analysis
 
