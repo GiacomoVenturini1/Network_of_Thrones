@@ -19,6 +19,7 @@ The analysis covers:
 - Clique detection and cohesive substructure
 - Community detection via Louvain, Greedy Modularity, and Girvan-Newman
 
+![Network Degree Centrality](images/cent_degree.png)
 ## Key findings
 
 | Property | Value |
