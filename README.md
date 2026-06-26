@@ -27,7 +27,7 @@ The analysis covers:
 
 | Closeness Centrality | Eigenvector Centrality |
 |---|---|
-| ![Closeness](images/cent_closeness.jpg) | ![Eigenvector](images/cent_eigenvector.png) |
+| ![Closeness](images/cent_closeness.png) | ![Eigenvector](images/cent_eigenvector.png) |
 
 ## Key findings
 
