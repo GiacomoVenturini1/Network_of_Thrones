@@ -19,15 +19,11 @@ The analysis covers:
 - Clique detection and cohesive substructure
 - Community detection via Louvain, Greedy Modularity, and Girvan-Newman
 
-### Centrality Visualizations
+### Degree Distribution
 
-| Degree Centrality | Betweenness Centrality |
-|---|---|
-| ![Degree](images/cent_degree.png) | ![Betweenness](images/cent_betweenness.png) |
+![Degree Distributions](images/degree_distributions.png)
 
-| Closeness Centrality | Eigenvector Centrality |
-|---|---|
-| ![Closeness](images/cent_closeness.png) | ![Eigenvector](images/cent_eigenvector.png) |
+![Degree vs Neighbor](images/degree_vs_neighbor.png)
 
 ## Key findings
 
