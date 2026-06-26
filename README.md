@@ -19,12 +19,6 @@ The analysis covers:
 - Clique detection and cohesive substructure
 - Community detection via Louvain, Greedy Modularity, and Girvan-Newman
 
-### Degree Distribution
-
-![Degree Distributions](images/degree_distributions.png)
-
-![Degree vs Neighbor](images/degree_vs_neighbor.png)
-
 ## Key findings
 
 | Property | Value |
@@ -40,6 +34,12 @@ The analysis covers:
 
 Top characters by all centrality measures: **Eddard Stark**, **Robert Baratheon**, **Catelyn Stark**.
 
+### Visualizations
+
+![Degree Distributions](images/degree_distributions.png)
+
+![Degree vs Neighbor](images/degree_vs_neighbor.png)
+
 ## Dataset
 
 Created by Andrew Beveridge — [`mathbeveridge/asoiaf`](https://github.com/mathbeveridge/asoiaf)  
@@ -52,7 +52,7 @@ network-of-thrones/
 ├── network_of_thrones.py   # Full Python analysis (translation of original R)
 ├── requirements.txt        # Python dependencies
 ├── README.md
-└── output/                 # Generated plots (created on first run)
+└── images/                 # Generated plots (created on first run)
 ```
 
 ## Setup & run

@@ -14,16 +14,15 @@ import networkx as nx
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 import community as community_louvain  # python-louvain
-from itertools import combinations
 from collections import Counter
+import os
+os.makedirs("images", exist_ok=True)
 
-# ── 0. Plot style ──────────────────────────────────────────────────────────────
+# 0. Plot style
 plt.rcParams.update({"figure.dpi": 120, "axes.spines.top": False,
                      "axes.spines.right": False})
 
-# =============================================================================
 # 1. LOAD DATA
-# =============================================================================
 NODES_URL = ("https://raw.githubusercontent.com/mathbeveridge/asoiaf/"
              "refs/heads/master/data/asoiaf-book1-nodes.csv")
 EDGES_URL  = ("https://raw.githubusercontent.com/mathbeveridge/asoiaf/"
@@ -49,18 +48,14 @@ print("Directed   :", G.is_directed())
 print("Connected  :", nx.is_connected(G))
 print("Edge density:", round(nx.density(G), 6))
 
-# =============================================================================
 # 2. ALTERNATIVE REPRESENTATIONS
-# =============================================================================
 print("\nFirst 6 edges:")
 print(edges[["Source", "Target", "weight"]].head(6))
 
 adj = nx.to_numpy_array(G)
 print("Zero entries in adjacency matrix:", int((adj == 0).sum()))
 
-# =============================================================================
 # 3. GLOBAL PROPERTIES
-# =============================================================================
 degrees    = dict(G.degree())
 deg_values = list(degrees.values())
 strengths  = {n: sum(d["weight"] for _, _, d in G.edges(n, data=True))
@@ -88,7 +83,7 @@ axes[2].set_ylabel("Frequency (log scale)")
 axes[2].set_title("Degree Distribution (log-log)")
 
 plt.tight_layout()
-plt.savefig("degree_distributions.png", bbox_inches="tight")
+plt.savefig("images/degree_distributions.png", bbox_inches="tight")
 plt.show()
 print("→ saved degree_distributions.png")
 
@@ -103,15 +98,13 @@ plt.xlabel("Vertex Degree (log scale)")
 plt.ylabel("Average Neighbor Degree (log scale)")
 plt.title("Degree vs Neighbor Degree")
 plt.tight_layout()
-plt.savefig("degree_vs_neighbor.png", bbox_inches="tight")
+plt.savefig("images/degree_vs_neighbor.png", bbox_inches="tight")
 plt.show()
 print("→ saved degree_vs_neighbor.png")
 
 print("\nWeak assortative mixing (no strong trend visible)")
 
-# =============================================================================
 # 4. PATH STRUCTURE
-# =============================================================================
 avg_path = nx.average_shortest_path_length(G)
 diameter = nx.diameter(G)
 print(f"\nMean distance (unweighted): {avg_path:.6f}")
@@ -150,16 +143,14 @@ def plot_subpath(G, path, title):
             node_size=600, font_size=7, edge_color="gray")
     plt.title(title)
     fname = title.lower().replace(" ", "_") + ".png"
-    plt.savefig(fname, bbox_inches="tight")
+    plt.savefig(os.path.join("images", fname), bbox_inches="tight")
     plt.show()
     print(f"→ saved {fname}")
 
 plot_subpath(G, sp_w,  "Weighted Shortest Path (farthest)")
 plot_subpath(G, uw_path, "Unweighted Shortest Path (farthest)")
 
-# =============================================================================
 # 5. LOCAL PATTERNS (TRANSITIVITY / CLUSTERING)
-# =============================================================================
 global_cc = nx.transitivity(G)
 local_cc  = nx.clustering(G)
 print(f"\nGlobal clustering coefficient (transitivity): {global_cc:.7f}")
@@ -173,14 +164,11 @@ plt.xlabel("Vertex Degree")
 plt.ylabel("Local Clustering Coefficient")
 plt.title("Degree vs Local Clustering Coefficient")
 plt.tight_layout()
-plt.savefig("clustering_vs_degree.png", bbox_inches="tight")
+plt.savefig("images/clustering_vs_degree.png", bbox_inches="tight")
 plt.show()
 print("→ saved clustering_vs_degree.png")
 
-# =============================================================================
 # 6. CENTRALITY
-# =============================================================================
-deg_c = nx.degree_centrality(G)
 btw   = nx.betweenness_centrality(G, weight="inv_weight", normalized=True)
 clo   = nx.closeness_centrality(G, distance="inv_weight")
 eig   = nx.eigenvector_centrality(G, max_iter=1000)
@@ -207,9 +195,7 @@ in_top = (ranks <= top_n).all(axis=1)
 print("\nIn top-7 for ALL centrality measures:")
 print(centrality.loc[in_top, "name"].tolist())
 
-# =============================================================================
 # 7. CLIQUE ANALYSIS
-# =============================================================================
 cliques     = list(nx.find_cliques(G))
 clique_num  = max(len(c) for c in cliques)
 print(f"\nClique number (max clique size): {clique_num}")
@@ -227,18 +213,16 @@ clique_df = (pd.DataFrame(node_freq.items(), columns=["name", "clique_freq"])
 print("\nClique membership × centrality:")
 print(clique_df.to_string(index=False))
 
-# =============================================================================
 # 8. COMMUNITY DETECTION
-# =============================================================================
 
-# --- Louvain (python-louvain uses modularity maximisation) ---
+# Louvain (python-louvain uses modularity maximisation) ---
 partition_louvain = community_louvain.best_partition(G, weight="weight")
 mod_louvain = community_louvain.modularity(partition_louvain, G, weight="weight")
 print(f"\nLouvain modularity: {mod_louvain:.5f}")
 print("Louvain community sizes:",
       dict(Counter(partition_louvain.values())))
 
-# --- Girvan-Newman (edge betweenness, analogous to cluster_edge_betweenness) ---
+# Girvan-Newman (edge betweenness, analogous to cluster_edge_betweenness) ---
 from networkx.algorithms.community import girvan_newman
 gn_gen = girvan_newman(G)
 # advance until we get roughly 15 communities (matching R output)
@@ -255,7 +239,7 @@ mod_gn = nx.algorithms.community.quality.modularity(
     G, gn_communities, weight="weight")
 print(f"\nGirvan-Newman modularity (~15 comms): {mod_gn:.5f}")
 
-# --- Greedy modularity (analogous to cluster_fast_greedy) ---
+# Greedy modularity (analogous to cluster_fast_greedy) ---
 from networkx.algorithms.community import greedy_modularity_communities
 fg_communities = list(greedy_modularity_communities(G, weight="weight"))
 fg_part = {}
@@ -267,9 +251,7 @@ mod_fg = nx.algorithms.community.quality.modularity(
 print(f"\nGreedy modularity: {mod_fg:.5f}")
 print("Greedy community sizes:", dict(Counter(fg_part.values())))
 
-# =============================================================================
 # 9. NETWORK VISUALISATIONS (community-coloured)
-# =============================================================================
 def get_colors(partition):
     """Map integer community IDs to hex colours."""
     n_comm = len(set(partition.values()))
@@ -317,21 +299,22 @@ methods = {
 
 for l_name, pos in layouts.items():
     for m_name, part in methods.items():
-        fname = f"{m_name.replace(' ','_')}_{l_name.replace('-','_')}.png"
+        fname = f"images/{m_name.replace(' ','_')}_{l_name.replace('-','_')}.png"
         draw_network(G, part, pos, f"{m_name} – {l_name}",
                      degrees, fname)
 
-# =============================================================================
 # 10. CENTRALITY TARGET PLOTS
-# =============================================================================
 def centrality_scatter(G, layout, centrality_vals, title, partition, filename):
     colors    = get_colors(partition)
     node_cols = [colors[n] for n in G.nodes()]
     c_arr     = np.array([centrality_vals[n] for n in G.nodes()])
-    top10     = np.quantile(c_arr, 0.90)
+    top10     = np.quantile(c_arr, 0.95)
     labels    = {n: n for n in G.nodes() if centrality_vals[n] >= top10}
 
-    plt.figure(figsize=(12, 12))
+    label_pos = {node: (x, y + 0.04)             
+                 for node, (x, y) in layout.items()}
+
+    plt.figure(figsize=(14, 14))
     nx.draw_networkx_nodes(G, layout, node_color=node_cols,
                            node_size=c_arr / c_arr.max() * 500 + 50, alpha=0.85)
     nx.draw_networkx_edges(G, layout, edge_color="lightgray", alpha=0.4, width=0.5)
@@ -339,9 +322,11 @@ def centrality_scatter(G, layout, centrality_vals, title, partition, filename):
     plt.title(title, fontsize=13)
     plt.axis("off")
     plt.tight_layout()
-    plt.savefig(filename, bbox_inches="tight", dpi=120)
+    plt.savefig(filename, bbox_inches="tight", dpi=150)
     plt.show()
     print(f"→ saved {filename}")
+
+pos_spread = nx.spring_layout(G, seed=7, weight="weight", k=3.0, iterations=200)
 
 cent_plots = [
     (degrees,       "Degree Centrality – Louvain",       "cent_degree.png"),
@@ -350,11 +335,9 @@ cent_plots = [
     (eig,           "Eigenvector Centrality – Louvain",  "cent_eigenvector.png"),
 ]
 for vals, title, fname in cent_plots:
-    centrality_scatter(G, pos_kk, vals, title, partition_louvain, fname)
+    centrality_scatter(G, pos_spread, vals, title, partition_louvain, fname)
 
-# =============================================================================
 # 11. CONCLUSIONS  (printed summary)
-# =============================================================================
 print("""
 === Conclusions ===
 The character interaction network of A Song of Ice and Fire deviates from a
