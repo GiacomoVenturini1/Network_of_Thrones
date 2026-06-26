@@ -1,6 +1,6 @@
 # Network of Thrones 🐉
 
-**Authors:** Cristiano Saverio Scutari · Giacomo Venturini  
+**Authors:** Giacomo Venturini  
 **Date:** May 2026  
 **Course:** Network Analysis — MSc Data Science, University of Bologna
 
