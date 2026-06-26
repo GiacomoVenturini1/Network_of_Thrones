@@ -1,6 +1,6 @@
 """
 Network of Thrones
-Authors: Cristiano Saverio Scutari - Giacomo Venturini
+Author: Giacomo Venturini
 Date: 2026-05-29
 
 Python translation of the original R analysis.
